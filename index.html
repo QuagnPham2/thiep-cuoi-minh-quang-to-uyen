@@ -322,7 +322,16 @@
   .gallery{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:120px;gap:12px}
   .g{position:relative;overflow:hidden;cursor:zoom-in;background:linear-gradient(150deg,#ead9b8,#d2b582);}
   .g img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
-  .g:hover img{transform:scale(1.06)}
+  @media (prefers-reduced-motion:no-preference){
+    .gallery .g.reveal{transform:translateY(18px) scale(.975);transition:opacity .65s ease var(--delay),transform .85s cubic-bezier(.2,.75,.22,1) var(--delay)}
+    .gallery .g.reveal.in{transform:none}
+    @media (hover:hover){.g:hover img{transform:scale(1.045)}}
+    .gallery .g:active img{transform:scale(1.025);transition-duration:.16s}
+    .lightbox.show{animation:albumFade .24s ease-out}
+    .lightbox.show img{animation:albumZoom .4s cubic-bezier(.2,.75,.22,1)}
+  }
+  @keyframes albumFade{from{opacity:0}to{opacity:1}}
+  @keyframes albumZoom{from{transform:scale(.93)}to{transform:none}}
   .g .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(122,20,32,.35);font-family:var(--script);font-size:40px}
   .gallery{grid-auto-flow:dense}
   .g:nth-child(6n+1){grid-column:span 3;grid-row:span 3}
@@ -692,7 +701,7 @@
     <div class="eyebrow reveal">Khoảnh khắc</div>
     <h2 class="title reveal d1">Album ảnh cưới</h2>
     <div class="divider reveal d1"><b>❦</b></div>
-    <div class="gallery reveal d2" id="gallery"></div>
+    <div class="gallery" id="gallery"></div>
   </div>
 </section>
 <div class="lightbox" id="lightbox"><img alt="" /></div>
@@ -940,7 +949,7 @@ document.addEventListener("keydown",e=>{
 const ph = ["Love","Forever","Us","❦","Together","Always"];
 const gal = (W.gallery && W.gallery.length) ? W.gallery : ["","","","","",""];
 $("#gallery").innerHTML = gal.map((src,i) => `
-  <div class="g" data-i="${i}">${src ? `<img src="${esc(src)}" loading="lazy" alt="Ảnh cưới ${i+1}">` : `<div class="ph">${ph[i%6]}</div>`}</div>`).join("");
+  <div class="g reveal" style="--delay:${(i%3)*90}ms" data-i="${i}">${src ? `<img src="${esc(src)}" loading="lazy" alt="Ảnh cưới ${i+1}">` : `<div class="ph">${ph[i%6]}</div>`}</div>`).join("");
 document.querySelectorAll(".g").forEach(g => g.addEventListener("click", () => {
   const src = gal[g.dataset.i]; if (!src) return; $("#lightbox img").src = src; $("#lightbox").classList.add("show");
 }));
