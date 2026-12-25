@@ -255,6 +255,9 @@
   .wedding-month tr>:last-child{color:var(--lacquer);font-weight:700}
   .wedding-month time{display:inline-grid;place-items:center;position:relative;width:100%;height:100%;color:var(--paper);font-weight:600;isolation:isolate}
   .wedding-month svg{position:absolute;width:min(115%,44px);height:110%;top:-2%;z-index:-1;fill:var(--lacquer)}
+  .wedding-month time.engagement{color:var(--lacquer)}
+  .wedding-month time.engagement svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .wedding-month tr.with-engagement time svg{width:min(100%,44px)}
   .wedding-month figcaption{border-top:1px solid var(--gold);padding-top:12px;color:var(--lacquer);font:500 14px var(--sans)}
   @media(max-width:540px){
     #countdown .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
@@ -1051,10 +1054,16 @@ function renderWeddingMonth(date, time){
     if(i%7===0) row=body.insertRow();
     const cell=row.insertCell(), n=i-offset+1;
     if(n<1 || n>count) continue;
-    if(n===day){
+    const engagement=year===2027 && month===2 && n===13 && n!==day;
+    if(n===day || engagement){
       const mark=document.createElement("time");
-      mark.dateTime=date;
-      mark.setAttribute("aria-label", `Ngày cưới, ngày ${day}`);
+      mark.dateTime=engagement?"2027-02-13":date;
+      if(engagement){
+        mark.className="engagement";
+        mark.title="Lễ ăn hỏi";
+        row.classList.add("with-engagement");
+      }
+      mark.setAttribute("aria-label",engagement?"Lễ ăn hỏi, ngày 13 tháng 2":`Ngày cưới, ngày ${day}`);
       mark.innerHTML='<svg viewBox="0 0 44 40" aria-hidden="true"><path d="M22 38C18 34 2 23 2 12C2 1 15 -2 22 7C29 -2 42 1 42 12C42 23 26 34 22 38Z"/></svg>';
       mark.append(String(n));
       cell.append(mark);
