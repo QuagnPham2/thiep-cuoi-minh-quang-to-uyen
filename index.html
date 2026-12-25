@@ -321,26 +321,48 @@
   /* ============ GALLERY ============ */
   .gallery{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:120px;gap:12px}
   .g{position:relative;overflow:hidden;cursor:zoom-in;background:linear-gradient(150deg,#ead9b8,#d2b582);}
-  .g img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
-  @media (prefers-reduced-motion:no-preference){
-    .gallery .g.reveal{transform:translateY(18px) scale(.975);transition:opacity .65s ease var(--delay),transform .85s cubic-bezier(.2,.75,.22,1) var(--delay)}
-    .gallery .g.reveal.in{transform:none}
-    @media (hover:hover){.g:hover img{transform:scale(1.045)}}
-    .gallery .g:active img{transform:scale(1.025);transition-duration:.16s}
-    .lightbox.show{animation:albumFade .24s ease-out}
-    .lightbox.show img{animation:albumZoom .4s cubic-bezier(.2,.75,.22,1)}
+  .gallery{--ease:cubic-bezier(.19,1,.22,1);grid-auto-flow:dense;gap:clamp(9px,1.4vw,18px)}
+  .gallery .g{border:0;padding:0;min-width:0;background:var(--lacquer-deep);isolation:isolate}
+  .gallery .g:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .g .print{position:absolute;inset:0;display:block;overflow:hidden}
+  .g img{width:100%;height:100%;display:block;object-fit:cover}
+  .g::after{content:"";position:absolute;inset:9px;border:1px solid #ffe9b67a;pointer-events:none}
+  .g .ph{height:100%;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at 20% 0%,var(--lacquer),var(--lacquer-deep));color:var(--gold-light);font:clamp(28px,4vw,54px)/1 var(--script)}
+  .g:nth-child(3n+2) .ph,.g:nth-child(6n+4) .ph{color:var(--lacquer);background:radial-gradient(ellipse at top left,#fffaf0,#e3cca4)}
+  .g:has(.ph){cursor:default}
+  .ph .engrave{position:absolute;width:92%;height:94%;fill:none;stroke:var(--gold);stroke-width:.8}
+  .ph em{font-style:normal;position:relative}
+  .g .number{position:absolute;bottom:18px;left:20px;font:italic 15px var(--serif);letter-spacing:.12em}
+  .gallery .g:nth-child(6n+1),.gallery .g:nth-child(6n+6){grid-column:span 4;grid-row:span 3}
+  .gallery .g:nth-child(6n+2),.gallery .g:nth-child(6n+3),.gallery .g:nth-child(6n+4),.gallery .g:nth-child(6n+5){grid-column:span 2;grid-row:span 3}
+  .gallery .g:nth-child(6n+1):last-child,.gallery .g:nth-child(6n+3):last-child,.gallery .g:nth-child(6n+5):last-child{grid-column:span 6}
+  @media(min-width:761px){
+    .gallery .g:nth-child(6n+3):not(:last-child),.gallery .g:nth-child(6n+4){grid-column:span 3;grid-row:span 2}
   }
-  @keyframes albumFade{from{opacity:0}to{opacity:1}}
-  @keyframes albumZoom{from{transform:scale(.93)}to{transform:none}}
-  .g .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(122,20,32,.35);font-family:var(--script);font-size:40px}
-  .gallery{grid-auto-flow:dense}
-  .g:nth-child(6n+1){grid-column:span 3;grid-row:span 3}
-  .g:nth-child(6n+2){grid-column:span 3;grid-row:span 2}
-  .g:nth-child(6n+3){grid-column:span 2;grid-row:span 2}
-  .g:nth-child(6n+4){grid-column:span 1;grid-row:span 2}
-  .g:nth-child(6n+5){grid-column:span 2;grid-row:span 2}
-  .g:nth-child(6n){grid-column:span 4;grid-row:span 2}
-  .g:last-child:nth-child(6n+1){grid-column:span 6}
+  @media(max-width:760px){
+    #album .gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(96px,30vw,164px)}
+    #album .gallery .g{grid-column:span 1;grid-row:span 2}
+    #album .gallery .g:nth-child(3n+1),#album .gallery .g:nth-child(3n+2):last-child{grid-column:span 2}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .g .print{transform:translateY(var(--drift,0%)) scale(1.09)}
+    .g .print>*{transition:transform 1.3s var(--ease)}
+    @media(hover:hover){.g:hover .print>*{transform:scale(1.055)}}
+    .g.framed{animation:unfold 1.15s var(--ease) var(--delay) backwards}
+    .g.framed::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(110deg,transparent 28%,#ffefc942,transparent 72%);animation:glint 1.65s ease-in-out var(--delay) both}
+    .g.framed .engrave path{stroke-dasharray:1;animation:trace 2s ease var(--delay) backwards}
+    .g.framed .ph em{animation:ink 1.2s var(--ease) calc(var(--delay) + .25s) backwards}
+    .g.framed img{animation:settle 1.8s var(--ease) var(--delay) backwards}
+    ::view-transition-group(wedding-photo){animation-duration:.62s;animation-timing-function:cubic-bezier(.22,.8,.22,1)}
+    ::view-transition-old(wedding-photo),::view-transition-new(wedding-photo){height:100%;object-fit:cover}
+    .lightbox.show{animation:albumFade .35s ease-out}
+  }
+  @keyframes unfold{from{clip-path:inset(48% 12% 48% 12%);opacity:0}to{clip-path:inset(0);opacity:1}}
+  @keyframes glint{from{transform:translateX(-115%)}to{transform:translateX(115%)}}
+  @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes ink{from{opacity:0;transform:translateY(14px)}}
+  @keyframes settle{from{transform:scale(1.15)}}
+  @keyframes albumFade{from{opacity:0}}
   [hidden]{display:none!important}
   #cover.instant,#cover.instant *{transition:none!important}
   .lightbox{position:fixed;inset:0;z-index:60;background:rgba(30,6,9,.92);display:none;place-items:center;padding:30px;cursor:zoom-out}
@@ -942,19 +964,73 @@ $("#timeline").addEventListener("click", e => {
   $("#lightbox").classList.add("show");
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape") $("#lightbox").classList.remove("show");
+  if(e.key==="Escape" && viewer.classList.contains("show")) showFrame(null);
 });
 
 // Gallery
 const ph = ["Love","Forever","Us","❦","Together","Always"];
 const gal = (W.gallery && W.gallery.length) ? W.gallery : ["","","","","",""];
-$("#gallery").innerHTML = gal.map((src,i) => `
-  <div class="g reveal" style="--delay:${(i%3)*90}ms" data-i="${i}">${src ? `<img src="${esc(src)}" loading="lazy" alt="Ảnh cưới ${i+1}">` : `<div class="ph">${ph[i%6]}</div>`}</div>`).join("");
-document.querySelectorAll(".g").forEach(g => g.addEventListener("click", () => {
-  const src = gal[g.dataset.i]; if (!src) return; $("#lightbox img").src = src; $("#lightbox").classList.add("show");
-}));
-$("#lightbox").addEventListener("click", () => $("#lightbox").classList.remove("show"));
-
+const albumRoot=$("#gallery"), viewer=$("#lightbox"), largePhoto=$("#lightbox img");
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+albumRoot.innerHTML=gal.map((src,i)=>{
+  const tag=src?"button":"div";
+  return `<${tag} ${src?'type="button"':''} class="g" style="--delay:${i%2*135}ms" data-i="${i}"><span class="print">${src?`<img src="${esc(src)}" loading="lazy" alt="Ảnh cưới ${i+1}">`:`<span class="ph">
+    <svg class="engrave" viewBox="0 0 220 250" aria-hidden="true">
+      <path pathLength="1" d="M110 235 Q15 212 20 125 Q15 38 110 15 Q205 38 200 125 Q205 212 110 235Z"/>
+      <path pathLength="1" d="M110 15 C-12 80 44 221 110 235 C176 221 232 80 110 15Z M80 72 Q110 60 140 72 M80 178 Q110 190 140 178"/>
+      <path pathLength="1" fill="currentColor" d="M110 32q1 12 8 13-7 1-8 13-1-12-8-13 7-1 8-13M110 192q1 12 8 13-7 1-8 13-1-12-8-13 7-1 8-13"/>
+    </svg><em>${ph[i%6]}</em><span class="number">${pad(i+1)}</span></span>`}</span></${tag}>`;
+}).join("");
+const visibleFrames=new Set();
+let frameTick=0;
+function driftFrames(){
+  frameTick=0;
+  for(const tile of visibleFrames){
+    const r=tile.getBoundingClientRect();
+    const offset=Math.max(-1,Math.min(1,(r.top*2+r.height-innerHeight)/(innerHeight+r.height)));
+    tile.style.setProperty("--drift",(-offset*3.6).toFixed(2)+"%");
+  }
+}
+const frameObserver=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(isIntersecting){
+      visibleFrames.add(target);
+      target.classList.add("framed");
+    }else visibleFrames.delete(target);
+  }
+  driftFrames();
+});
+albumRoot.querySelectorAll(".g").forEach(tile=>frameObserver.observe(tile));
+window.addEventListener("scroll",()=>{
+  if(!calm.matches && visibleFrames.size && !frameTick) frameTick=requestAnimationFrame(driftFrames);
+},{passive:true});
+let activeTile=null,changing=false;
+function showFrame(tile){
+  if(changing)return;
+  const thumb=tile||activeTile;
+  const update=()=>{
+    if(tile){
+      largePhoto.src=thumb.src;
+      largePhoto.alt=thumb.alt;
+      activeTile=tile;
+    }else activeTile=null;
+    viewer.classList.toggle("show",!!tile);
+  };
+  if(!thumb || calm.matches || !document.startViewTransition){update();return}
+  const from=tile?thumb:largePhoto,to=tile?largePhoto:thumb;
+  changing=true;
+  from.style.viewTransitionName="wedding-photo";
+  document.startViewTransition(()=>{
+    from.style.viewTransitionName="";
+    update();
+    to.style.viewTransitionName="wedding-photo";
+  }).finished.finally(()=>{to.style.viewTransitionName="";changing=false});
+}
+albumRoot.addEventListener("click",e=>{
+  const img=e.target.closest("button.g")?.querySelector("img");
+  if(img)showFrame(img);
+});
+viewer.addEventListener("click",()=>showFrame(null));
 // Gifts
 const cleanAcc = s => String(s||"").replace(/\s+/g, "");
 const fmtAcc = s => {
