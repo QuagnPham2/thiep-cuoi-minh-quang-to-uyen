@@ -436,13 +436,18 @@
     opacity:0;visibility:hidden;transition:opacity .35s ease, visibility 0s linear .35s;
   }
   .gift-modal.show{opacity:1;visibility:visible;transition:opacity .35s ease, visibility 0s}
-  .gift-dialog{
-    position:relative;width:100%;max-width:690px;max-height:90vh;overflow-y:auto;
-    background:var(--paper);padding:34px clamp(16px,4vw,34px) 30px;
-    border:1px solid var(--gold);box-shadow:0 30px 80px rgba(0,0,0,.55);
+  .gift-scroll{
+    width:100%;min-width:0;max-width:690px;max-height:min(90vh,100vh - 36px);
+    max-height:min(90dvh,100dvh - 36px);overflow:auto;overscroll-behavior:contain;
+    box-shadow:0 30px 80px rgba(0,0,0,.55);
     transform:scale(.92) translateY(18px);transition:transform .4s cubic-bezier(.22,1,.36,1);
   }
-  .gift-modal.show .gift-dialog{transform:scale(1) translateY(0)}
+  .gift-dialog{
+    position:relative;width:100%;
+    background:var(--paper);padding:34px clamp(16px,4vw,34px) 30px;
+    border:1px solid var(--gold);
+  }
+  .gift-modal.show .gift-scroll{transform:scale(1) translateY(0)}
   .gift-dialog::before{content:"";position:absolute;inset:7px;border:1px solid rgba(201,164,92,.32);pointer-events:none}
   .gift-close{
     position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:50%;
@@ -454,7 +459,7 @@
   .gift-head h3{font-family:var(--script);font-weight:400;font-size:clamp(38px,7vw,52px);color:var(--lacquer);line-height:1.1}
   .gift-head p{font-style:italic;color:var(--ink-soft);font-size:16.5px;margin-top:4px}
 
-  .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;position:relative;z-index:1}
+  .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px;position:relative;z-index:1}
   .gift{
     position:relative;text-align:center;background:#fffaf0;padding:24px 18px 22px;
     border:1px solid rgba(201,164,92,.55);box-shadow:0 16px 34px -26px rgba(78,11,19,.45);
@@ -467,7 +472,7 @@
   .qr img{width:100%;height:100%;object-fit:contain;display:block}
   .gift .bank{font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:.04em;color:var(--ink)}
   .acc-pill{
-    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
     margin:7px auto 6px;padding:6px 16px 7px;border-radius:8px;
     background:linear-gradient(180deg,#fffdf7 0%,#f6ead1 100%);
     border:1px solid rgba(201,164,92,.7);
@@ -476,7 +481,7 @@
   }
   .acc-pill:hover{transform:translateY(-1px);border-color:var(--lacquer)}
   .gift .acc{
-    font-family:var(--num);font-size:21px;font-weight:600;letter-spacing:.09em;line-height:1.2;
+    min-width:0;font-family:var(--num);font-size:clamp(15px,5vw,21px);font-weight:600;letter-spacing:.09em;line-height:1.2;
     font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;
     color:var(--lacquer);
   }
@@ -772,7 +777,7 @@
 </section>
 
 <div class="gift-modal" id="giftModal" role="dialog" aria-modal="true" aria-label="Hộp mừng cưới">
-  <div class="gift-dialog">
+  <div class="gift-scroll"><div class="gift-dialog">
     <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
     <button class="gift-close" id="closeGiftBtn" type="button" aria-label="Đóng">✕</button>
     <div class="gift-head">
@@ -780,7 +785,7 @@
       <p>Chạm vào số tài khoản để sao chép nhanh</p>
     </div>
     <div class="gifts" id="giftList"></div>
-  </div>
+  </div></div>
 </div>
 
 <footer>
