@@ -486,6 +486,12 @@
     color:var(--lacquer);
   }
   .gift .holder{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:2px 0 14px}
+  #qrSave{margin:auto;width:min(92vw,390px);max-height:92vh;max-height:92dvh;overflow:auto;padding:22px 16px;background:var(--paper);color:var(--ink);border:1px solid var(--gold);text-align:center}
+  #qrSave::backdrop{background:rgba(20,10,8,.8)}
+  #qrSave img{display:block;margin:12px auto;width:auto;height:auto;max-width:100%;max-height:48vh;max-height:48dvh;-webkit-touch-callout:default;user-select:auto}
+  #qrSave p{font:15px/1.45 var(--sans);margin-bottom:14px}
+  #qrSave .btn{font-size:11px;padding:10px 14px}
+  #qrSave [hidden]{display:none}
   .gift-acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
   .gift .btn{padding:9px 16px;font-size:10.5px;letter-spacing:.18em}
 
@@ -776,6 +782,16 @@
   </div>
 </section>
 
+<dialog id="qrSave" aria-labelledby="qrLabel">
+  <strong id="qrLabel"></strong>
+  <img alt="Mã QR mừng cưới">
+  <p id="qrHelp" aria-live="polite"></p>
+  <div class="gift-acts">
+    <button class="btn solid" id="qrShare" type="button">Chia sẻ ảnh</button>
+    <a class="btn" id="qrFile" download>Tải tệp</a>
+    <button class="btn" id="qrDone" type="button">Đóng</button>
+  </div>
+</dialog>
 <div class="gift-modal" id="giftModal" role="dialog" aria-modal="true" aria-label="Hộp mừng cưới">
   <div class="gift-scroll"><div class="gift-dialog">
     <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
@@ -933,7 +949,7 @@ $("#giftList").innerHTML = (W.gifts||[]).map(g => {
     <div class="holder">${esc(g.holder)}</div>
     <div class="gift-acts">
       ${raw ? `<button class="btn solid" type="button" data-copy="${esc(raw)}">Sao chép STK</button>` : ""}
-      ${q ? `<a class="btn" href="${esc(q)}" target="_blank" rel="noopener" download="QR-${esc(raw||"mung-cuoi")}.png">Tải mã QR</a>` : ""}
+      ${q ? `<a class="btn" href="${esc(q)}" data-save-qr download="QR-${esc(raw||"mung-cuoi")}.${q.startsWith('data:image/jpeg')?'jpg':'png'}">Tải mã QR</a>` : ""}
     </div>
   </div>`;
 }).join("");
@@ -942,6 +958,50 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   try { await navigator.clipboard.writeText(b.dataset.copy); toast("Đã sao chép số tài khoản ✓"); } catch { toast(b.dataset.copy); }
 }));
 
+const qrSave=$("#qrSave"), qrShare=$("#qrShare"), qrFile=$("#qrFile");
+const qrHint="Nhấn giữ ảnh QR để lưu. Nếu không thấy tùy chọn lưu, hãy mở thiệp trong Safari hoặc Chrome.";
+let qrPhoto;
+async function shareQR(){
+  try { await navigator.share({files:[qrPhoto]}); }
+  catch(err){
+    if(err.name!=="AbortError") qrShare.hidden=true;
+    $("#qrHelp").textContent=qrHint;
+  }
+}
+qrShare.onclick=shareQR;
+$("#qrDone").onclick=()=>qrSave.close();
+qrSave.onclick=e=>{if(e.target===qrSave){
+  const r=qrSave.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) qrSave.close();
+}};
+qrSave.addEventListener("keydown",e=>{if(e.key==="Escape") e.stopPropagation()});
+document.querySelectorAll("[data-save-qr]").forEach(link=>{
+  link.addEventListener("click",e=>{
+    const touch=navigator.maxTouchPoints>0 || matchMedia("(pointer:coarse), (max-width:760px)").matches;
+    if(!touch || !qrSave.showModal) return;
+    e.preventDefault();
+    const card=link.closest(".gift"), src=link.getAttribute("href");
+    $("#qrLabel").textContent=card.querySelector("h4").textContent+" · "+card.querySelector(".holder").textContent;
+    $("#qrSave img").src=src;
+    qrFile.href=src;
+    qrFile.download=link.download;
+    qrFile.hidden=!src.startsWith("data:");
+    qrPhoto=null;
+    try{
+      const [prefix,data]=src.split(",");
+      if(prefix.startsWith("data:image/") && prefix.endsWith(";base64")){
+        const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        const type=prefix.slice(5,-7);
+        const file=new File([bytes],link.download,{type});
+        if(navigator.share && navigator.canShare?.({files:[file]})) qrPhoto=file;
+      }
+    }catch{}
+    qrShare.hidden=!qrPhoto;
+    $("#qrHelp").textContent=qrPhoto?"Chọn “Lưu hình ảnh” trong bảng chia sẻ hoặc nhấn giữ ảnh QR để lưu.":qrHint;
+    qrSave.showModal();
+    if(qrPhoto) shareQR();
+  });
+});
 const giftModal = $("#giftModal"), openGiftBtn = $("#openGiftBtn");
 function toggleGiftModal(show){
   giftModal.classList.toggle("show", show);
