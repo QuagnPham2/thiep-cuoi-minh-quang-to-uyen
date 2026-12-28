@@ -319,29 +319,47 @@
   .tl-item:nth-child(even) .txt{order:1;text-align:right}
 
   /* ============ GALLERY ============ */
-  .gallery{max-width:860px;margin:auto;color:var(--lacquer)}
-  .folio-screen{display:block;width:100%;aspect-ratio:1.56;position:relative;overflow:hidden;padding:0;border:0;background:var(--lacquer-deep);box-shadow:0 16px 38px -24px #20170788;touch-action:pan-y pinch-zoom;cursor:zoom-in}
-  .folio-screen::after{content:"";position:absolute;inset:9px;border:1px solid #ffedc47a;pointer-events:none}
-  .folio-screen img,.folio-screen svg,.folio-strip img,.folio-strip svg{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-  .folio-screen>span{position:absolute;inset:0;display:block}
-  .folio-screen em{position:absolute;top:27%;left:6%;right:6%;font:clamp(40px,7vw,86px)/1.3 var(--script);color:#fff4d5;text-shadow:0 2px 15px #18212866}
-  .folio-screen small{display:block;font:11px var(--sans);letter-spacing:.32em;margin-top:8px}
-  .folio-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px auto}
-  .folio-nav button{color:inherit;background:none;border:1px solid var(--gold);width:44px;height:44px;border-radius:50%;font:24px var(--serif);cursor:pointer}
-  .folio-nav output{display:flex;align-items:center;gap:12px;font:italic 21px var(--serif)}
-  .folio-nav i{height:1px;width:clamp(46px,14vw,132px);background:var(--gold);position:relative}
-  .folio-nav i:after{content:"";position:absolute;inset:-1px 0;background:var(--lacquer);transform:scaleX(var(--progress));transform-origin:left;transition:transform .6s}
-  .folio-strip{display:flex;overflow:auto;gap:clamp(6px,1vw,12px);padding:4px;scrollbar-width:none}
-  .folio-strip button{flex:0 0 calc((100% - 5 * clamp(6px,1vw,12px))/6);min-width:0;aspect-ratio:1.38;padding:0;border:none;cursor:pointer;opacity:.64;transition:opacity .4s}
-  .folio-strip button[aria-pressed=true],.folio-strip button:hover{outline:1px solid var(--gold-deep);outline-offset:2px;opacity:1}
-  @media(max-width:640px){.folio-screen{aspect-ratio:4/5}.folio-strip button{aspect-ratio:.78}.folio-nav{margin:12px auto}}
-  @media(prefers-reduced-motion:no-preference){
-    .folio-screen>span{animation:folioIn .75s cubic-bezier(.2,.8,.2,1)}
-    .folio-screen em{animation:folioIn 1s .1s backwards}
-    ::view-transition-group(wedding-photo){animation-duration:.52s}
-    ::view-transition-old(wedding-photo),::view-transition-new(wedding-photo){height:100%;object-fit:cover}
+  .gallery{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(24px,5vw,64px) clamp(8px,1.6vw,22px);align-items:start}
+  .memory{position:relative;grid-column:1/-1;margin:0;min-width:0;isolation:isolate}
+  .memory:nth-child(6n+2){grid-column:1/8}
+  .memory:nth-child(6n+3){grid-column:8/-1;margin-top:17%}
+  .memory:nth-child(6n+4){grid-column:1/6;margin-bottom:0}
+  .memory:nth-child(6n+5){grid-column:6/-1;margin-top:9%}
+  .memory:nth-child(6n+2):last-child,.memory:nth-child(6n+4):last-child{grid-column:2/-2;margin:0}
+  .memory .mount{display:block;width:100%;padding:0;border:0;background:var(--paper);overflow:hidden;position:relative;box-shadow:0 12px 30px -19px #23150780}
+  .memory button{cursor:zoom-in}
+  .memory .mount:after{content:"";position:absolute;inset:clamp(5px,1vw,11px);border:1px solid #fff4d577;pointer-events:none}
+  .memory img,.memory svg{display:block;width:100%;height:auto}
+  .memory .art{display:block}
+  .memory img{max-height:85svh;object-fit:contain}
+  .memory svg{aspect-ratio:4/5}
+  .memory:nth-child(6n+1) svg,.memory:nth-child(6n) svg{aspect-ratio:1.72}
+  .memory em{position:absolute;top:40%;left:0;width:100%;text-align:center;transform:translateY(-50%);font:clamp(30px,4vw,56px)/1.3 var(--script);color:#fff5db;text-shadow:0 2px 12px #1a243d77}
+  .memory:first-child em{font-size:clamp(44px,7vw,88px)}
+  .memory figcaption{display:flex;gap:12px;align-items:center;margin-top:10px;font:italic 16px var(--serif);letter-spacing:.12em;color:var(--gold-deep)}
+  .memory figcaption:after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--gold),transparent);transform-origin:left}
+  .memory:nth-child(odd) figcaption{flex-direction:row-reverse}
+  .memory:nth-child(odd) figcaption:after{transform:rotate(180deg);transform-origin:center}
+  @media(max-width:640px){
+    #album .memory{grid-column:1/-1;margin:0}
+    #album .memory:nth-child(6n+2),#album .memory:nth-child(6n+5){grid-column:1/12}
+    #album .memory:nth-child(6n+3),#album .memory:nth-child(6n+4){grid-column:2/-1}
+    .memory svg{aspect-ratio:1.06}
+    .memory:nth-child(6n+1) svg,.memory:nth-child(6n) svg{aspect-ratio:1.24}
+    .memory em{font-size:40px}
   }
-  @keyframes folioIn{from{opacity:0;transform:translateX(var(--slide,3%)) scale(1.045)}}
+  @media(prefers-reduced-motion:no-preference){
+    .memory.arrive .mount{animation:silkOpen 1.25s cubic-bezier(.18,.78,.18,1) backwards}
+    .memory.arrive:nth-child(even) .mount{animation-name:silkReverse}
+    .memory.arrive .art{animation:slowFocus 2.2s cubic-bezier(.16,.8,.25,1) backwards}
+    .memory.arrive figcaption{animation:goldLine 1s .32s ease-out backwards}
+    @keyframes silkOpen{from{opacity:0;clip-path:polygon(0 0,100% 0,100% 0,0 12%);transform:translateY(24px)}to{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}}
+    @keyframes silkReverse{from{opacity:0;clip-path:polygon(0 0,100% 0,100% 12%,0 0);transform:translateY(24px)}to{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}}
+    @keyframes slowFocus{from{transform:scale(1.105)}}
+    @keyframes goldLine{from{opacity:0;clip-path:inset(0 48%)}to{opacity:1;clip-path:inset(0)}}
+    ::view-transition-group(wedding-photo){animation-duration:.5s}
+    ::view-transition-old(wedding-photo),::view-transition-new(wedding-photo){height:100%;object-fit:contain}
+  }
   [hidden]{display:none!important}
   #cover.instant,#cover.instant *{transition:none!important}
   .lightbox{position:fixed;inset:0;z-index:60;background:rgba(30,6,9,.92);display:none;place-items:center;padding:30px;cursor:zoom-out}
@@ -964,44 +982,27 @@ function landscape(i){
  ${Array.from({length:23},(_,j)=>`<path d="M${x+Math.sin(j*23)*j*2} ${370+j*5}h${6+j*1.2}"/>`).join("")}
  <path d="M436 81q6-3 11 3 4-9 13-8M471 66q6-3 9 2 3-6 10-7"/></g></svg>`;
 }
-albumRoot.innerHTML='<button class="folio-screen" type="button"></button><div class="folio-nav"><button type="button" aria-label="Ảnh trước">←</button><output aria-live="polite"></output><button type="button" aria-label="Ảnh tiếp theo">→</button></div><div class="folio-strip"></div>';
-const stage=$(".folio-screen"),strip=$(".folio-strip"),nav=$(".folio-nav");
-let slide=0;
-strip.innerHTML=gal.map((src,i)=>`<button type="button" aria-label="Xem ảnh ${i+1}">${src?`<img loading="lazy" src="${esc(src)}" alt="">`:landscape(i)}</button>`).join("");
-function selectPhoto(n){
- const dir=n<slide?-1:1;
- slide=(n+gal.length)%gal.length;
- const src=gal[slide],frame=document.createElement("span");
- frame.style.setProperty("--slide",dir*4+"%");
- if(src){
-   const img=new Image();img.alt="Ảnh cưới "+(slide+1);img.src=src;frame.append(img);
- }else{
-   frame.innerHTML=landscape(slide).replaceAll("dusk","mainDusk")+`<em>${esc([binds.shortNames,"Gặp gỡ","Thương nhau","Hẹn ước","Ngày chung đôi","Mãi về sau"][slide%6])}<small>${esc(mDate.split("-").reverse().join(" · "))}</small></em>`;
- }
- stage.replaceChildren(frame);
- stage.setAttribute("aria-label",src?"Phóng to ảnh "+(slide+1):"Xem trang sau");
- stage.style.cursor=src?"zoom-in":"pointer";
- nav.querySelector("output").innerHTML=pad(slide+1)+'<i aria-hidden="true"></i>'+pad(gal.length);
- nav.style.setProperty("--progress",(slide+1)/gal.length);
- Array.from(strip.children).forEach((el,i)=>el.setAttribute("aria-pressed",i===slide));
- const btn=strip.children[slide];
- strip.scrollTo({left:btn.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft+(btn.offsetWidth-strip.clientWidth)/2,behavior:calm.matches?"instant":"smooth"});
-}
-nav.hidden=strip.hidden=gal.length<2;
-nav.firstElementChild.onclick=()=>selectPhoto(slide-1);
-nav.lastElementChild.onclick=()=>selectPhoto(slide+1);
-Array.from(strip.children).forEach((btn,i)=>btn.onclick=()=>selectPhoto(i));
-albumRoot.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();selectPhoto(slide+(e.key==="ArrowLeft"?-1:1))}};
-let startTouch,swiped=false;
-stage.ontouchstart=e=>{startTouch=e.touches.length===1?e.touches[0]:null;swiped=false};
-stage.ontouchend=e=>{
- if(!startTouch)return;
- const dx=e.changedTouches[0].clientX-startTouch.clientX,dy=e.changedTouches[0].clientY-startTouch.clientY;
- if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){swiped=true;selectPhoto(slide+(dx<0?1:-1))}
- startTouch=null;
-};
-stage.onclick=()=>{if(swiped){swiped=false;return}const img=stage.querySelector("img");if(img)showFrame(img);else selectPhoto(slide+1)};
-selectPhoto(0);
+albumRoot.innerHTML=gal.map((src,i)=>{
+  const tag=src?"button":"div";
+  const label=[binds.shortNames,"Gặp gỡ","Thương nhau","Hẹn ước","Ngày chung đôi","Mãi về sau"][i%6];
+  return `<figure class="memory"><${tag} class="mount" ${src?'type="button"':''}><span class="art">${src?`<img src="${esc(src)}" decoding="async" alt="Ảnh cưới ${i+1}">`:landscape(i)+`<em>${esc(label)}</em>`}</span></${tag}><figcaption aria-hidden="true">${pad(i+1)}</figcaption></figure>`;
+}).join("");
+const memoryObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    const card=entry.target;
+    memoryObserver.unobserve(card);
+    const img=card.querySelector("img");
+    const reveal=()=>card.classList.add("arrive");
+    if(img&&!img.complete)img.addEventListener("load",reveal,{once:true});
+    else reveal();
+  }
+},{threshold:.06});
+albumRoot.querySelectorAll(".memory").forEach(card=>memoryObserver.observe(card));
+albumRoot.addEventListener("click",e=>{
+  const img=e.target.closest("button.mount")?.querySelector("img");
+  if(img)showFrame(img);
+});
 let activeTile=null,changing=false;
 function showFrame(tile){
   if(changing)return;
