@@ -319,23 +319,24 @@
   .tl-item:nth-child(even) .txt{order:1;text-align:right}
 
   /* ============ GALLERY ============ */
-  #album{padding-inline:0;background:radial-gradient(ellipse at 50% 58%,#354c31,transparent 65%),#152514;overflow:hidden}
+  #album{padding-inline:0;background:radial-gradient(ellipse at 50% 58%,var(--paper),var(--paper-2) 78%);overflow:hidden}
   #album .wrap{max-width:none}
-  #album :is(.title,.eyebrow,.divider,.divider b){color:#eed6a3}
+  #album :is(.title,.eyebrow,.divider,.divider b){color:var(--gold-deep)}
+  #album .wrap .title{color:var(--lacquer-deep)}
   .gallery{--w:min(35vw,43vh,430px);position:relative;touch-action:pan-y pinch-zoom;user-select:none}
   @media(max-width:760px){.gallery{--w:min(59vw,42vh)}}
   .orbit{position:relative;height:calc(var(--w)*1.5);margin:36px auto 24px;perspective:calc(var(--w)*3.6)}
-  .orbit button{position:absolute;top:0;left:50%;width:var(--w);height:100%;padding:0;border:1px solid #f6edcd66;border-radius:5% / 3.33%;overflow:hidden;background:#182618;box-shadow:0 16px 36px #040d0745;transition:transform 1.22s cubic-bezier(.22,.68,.22,1),opacity .85s;cursor:pointer}
+  .orbit button{position:absolute;top:0;left:50%;width:var(--w);height:100%;padding:0;border:1px solid var(--gold);border-radius:5% / 3.33%;overflow:hidden;background:var(--ink);box-shadow:0 16px 36px #26102030;transition:transform 1.22s cubic-bezier(.22,.68,.22,1),opacity .85s;cursor:pointer}
   .orbit :is(img,svg){display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-  .orbit em{position:absolute;inset:55% 3% auto;color:#fff4dc;font:italic clamp(18px,4vw,36px) Georgia;text-shadow:0 2px 10px #111}
-  .gallery .arrow,.gallery .pause{border:0;background:#fffae854;color:#ffe3ab;border-radius:50%;width:42px;height:42px;cursor:pointer;font:30px/1 Georgia}
+  .orbit em{position:absolute;inset:55% 3% auto;color:var(--paper);font:italic clamp(18px,4vw,36px) Georgia;text-shadow:0 2px 10px #111}
+  .gallery .arrow,.gallery .pause{border:0;background:var(--lacquer-deep);color:var(--gold-light);border-radius:50%;width:42px;height:42px;cursor:pointer;font:30px/1 Georgia}
   .gallery .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:7}
   .gallery .prev{left:max(2%,50% - var(--w))}.gallery .next{right:max(2%,50% - var(--w))}
   .beads{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
   .beads button{border:0;background:none;padding:7px 5px;cursor:pointer}
-  .beads button:after{content:"";display:block;width:8px;height:8px;border-radius:9px;background:#dec59159;transition:width .6s}
-  .beads [aria-current=true]:after{width:26px;background:#dec591}
-  .gallery .pause{font:14px sans-serif;background:none}
+  .beads button:after{content:"";display:block;width:8px;height:8px;border-radius:9px;background:var(--gold);transition:width .6s}
+  .beads [aria-current=true]:after{width:26px;background:var(--lacquer-deep)}
+  .gallery .pause{font:14px sans-serif;background:none;color:var(--lacquer-deep)}
   @media(prefers-reduced-motion:reduce){.orbit button,.beads button:after{transition:none}}
   [hidden]{display:none!important}
   #cover.instant,#cover.instant *{transition:none!important}
@@ -946,10 +947,10 @@ function landscape(i){
  const [sky,haze,ink]=["243954 b49c84 172c40","864b45 eac495 4a3438","304d48 cbd0a7 1d3737","554158 d3a58d 302d47","526d83 efcfaa 203d57","172237 867990 101827"][i%6].split(" ");
  const x=250+i*58,y=94+(i%3)*28;
  return `<svg viewBox="0 0 800 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs><linearGradient id="dusk${i}" x2="0%" y2="100%"><stop stop-color="#${sky}"/><stop offset=".72" stop-color="#${haze}"/><stop offset="1" stop-color="#${ink}"/></linearGradient></defs>
+ <defs><linearGradient id="dusk${i}" x2="0%" y2="100%"><stop stop-color="var(--lacquer-deep)"/><stop offset=".72" stop-color="var(--gold-light)"/><stop offset="1" stop-color="var(--ink)"/></linearGradient></defs>
  <path fill="url(#dusk${i})" d="M0 0H800V510H0Z"/>
  <circle cx="${x}" cy="${y}" r="30" fill="#ffe8b4"/>
- <g fill="#${ink}" transform="${i%2?'translate(800 0) scale(-1 1)':''}">
+ <g fill="var(--ink)" transform="${i%2?'translate(800 0) scale(-1 1)':''}">
  <path opacity=".26" d="M0 290Q100 225 180 275T350 292Q470 244 520 279T680 253L800 210V369H0Z"/>
  <path opacity=".5" d="M0 230Q60 220 146 289T340 342Q530 307 575 314T800 240V360H0Z"/>
  <path d="M0 280Q62 254 160 328L305 363H0ZM800 277Q690 350 585 350L487 365H800Z"/>
