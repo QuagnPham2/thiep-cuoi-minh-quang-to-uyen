@@ -319,9 +319,40 @@
   .tl-item:nth-child(even) .txt{order:1;text-align:right}
 
   /* ============ GALLERY ============ */
-  .gallery{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:120px;gap:12px}
+  .gallery{display:grid;gap:clamp(34px,6vw,72px);--space:clamp(12px,2.5vw,30px)}
+  .spread{display:grid;position:relative;gap:var(--space);min-width:0}
+  .spread .g{width:100%;display:block;box-shadow:0 12px 28px -18px #29190475}
+  .spread .g::after{border-radius:inherit;inset:clamp(5px,1vw,10px)}
+  .spread .ph em{font-size:clamp(22px,4vw,50px)}
+  .spread .ph .number{display:none}
+  .spread .g:first-child .ph em{font-size:clamp(32px,6vw,72px)}
+  .spread.trio{grid-template-columns:1.28fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1.26}
+  .trio .g:first-child{grid-row:1/3;border-radius:50% 50% 0 0 / 35% 35% 0 0}
+  .trio .g:nth-child(2){margin-top:10%}
+  .trio .g:nth-child(3){margin-bottom:10%}
+  .spread.pair{grid-template-columns:1fr 1.18fr;gap:9%;align-items:start;margin:0 5%}
+  .pair .g:first-child{aspect-ratio:4/5;margin-top:23%}
+  .pair .g:last-child{aspect-ratio:4/5;border-radius:50%}
+  .pair::before{content:"";position:absolute;inset:7% 10% 9% 12%;border:1px solid var(--gold);opacity:.65;pointer-events:none}
+  .spread.solo{grid-template-columns:1fr}
+  .solo .g{aspect-ratio:1.95}
+  .spread:nth-child(6n+4),.spread:nth-child(6n+5){direction:rtl}
+  .spread .g{direction:ltr}
+  .album-sign{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto calc(var(--space) * -1);color:var(--lacquer);font:clamp(32px,5vw,54px)/1.25 var(--script)}
+  .album-sign::before,.album-sign::after{content:"";width:clamp(36px,8vw,94px);height:1px;background:var(--gold)}
+  @media(max-width:640px){
+    .spread.trio{grid-template-columns:1fr 1fr;grid-template-rows:auto;aspect-ratio:auto}
+    .trio .g:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:1.02;width:91%;justify-self:center}
+    .trio .g:nth-child(n+2){aspect-ratio:4/5;margin:0}
+    .trio .g:nth-child(3){margin-top:14%}
+    .spread.pair{margin:0;gap:5%}
+    .pair .g:first-child{aspect-ratio:3/4}
+    .pair .g:last-child{aspect-ratio:3/4}
+    .solo .g{aspect-ratio:1.25}
+    .spread.pair .g .ph em{font-size:clamp(21px,6vw,32px)}
+  }
   .g{position:relative;overflow:hidden;cursor:zoom-in;background:linear-gradient(150deg,#ead9b8,#d2b582);}
-  .gallery{--ease:cubic-bezier(.19,1,.22,1);grid-auto-flow:dense;gap:clamp(9px,1.4vw,18px)}
+  .gallery{--ease:cubic-bezier(.19,1,.22,1);grid-auto-flow:row}
   .gallery .g{border:0;padding:0;min-width:0;background:var(--lacquer-deep);isolation:isolate}
   .gallery .g:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   .g .print{position:absolute;inset:0;display:block;overflow:hidden}
@@ -333,17 +364,6 @@
   .ph .engrave{position:absolute;width:92%;height:94%;fill:none;stroke:var(--gold);stroke-width:.8}
   .ph em{font-style:normal;position:relative}
   .g .number{position:absolute;bottom:18px;left:20px;font:italic 15px var(--serif);letter-spacing:.12em}
-  .gallery .g:nth-child(6n+1),.gallery .g:nth-child(6n+6){grid-column:span 4;grid-row:span 3}
-  .gallery .g:nth-child(6n+2),.gallery .g:nth-child(6n+3),.gallery .g:nth-child(6n+4),.gallery .g:nth-child(6n+5){grid-column:span 2;grid-row:span 3}
-  .gallery .g:nth-child(6n+1):last-child,.gallery .g:nth-child(6n+3):last-child,.gallery .g:nth-child(6n+5):last-child{grid-column:span 6}
-  @media(min-width:761px){
-    .gallery .g:nth-child(6n+3):not(:last-child),.gallery .g:nth-child(6n+4){grid-column:span 3;grid-row:span 2}
-  }
-  @media(max-width:760px){
-    #album .gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(96px,30vw,164px)}
-    #album .gallery .g{grid-column:span 1;grid-row:span 2}
-    #album .gallery .g:nth-child(3n+1),#album .gallery .g:nth-child(3n+2):last-child{grid-column:span 2}
-  }
   @media(prefers-reduced-motion:no-preference){
     .g .print{transform:translateY(var(--drift,0%)) scale(1.09)}
     .g .print>*{transition:transform 1.3s var(--ease)}
@@ -573,9 +593,6 @@
     .tl-item .dot,.tl-item:nth-child(even) .dot{order:0;grid-row:span 2;margin:10px 0 0 5px}
     .tl-item .when,.tl-item:nth-child(even) .when,.tl-item:nth-child(odd) .when{order:1;text-align:left}
     .tl-item:nth-child(even) .txt,.tl-item .txt{order:2;text-align:left}
-    .gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:140px}
-    .g:nth-child(n){grid-column:span 1;grid-row:span 2}
-    .g:nth-child(3n+1){grid-column:span 2;grid-row:span 2}
     .hero-frame{padding:60px 22px 50px}
   }
   @media (max-width:480px){
@@ -968,11 +985,11 @@ document.addEventListener("keydown",e=>{
 });
 
 // Gallery
-const ph = ["Love","Forever","Us","❦","Together","Always"];
+const ph = ["Love","Forever","Us","Together","Always","❦"];
 const gal = (W.gallery && W.gallery.length) ? W.gallery : ["","","","","",""];
 const albumRoot=$("#gallery"), viewer=$("#lightbox"), largePhoto=$("#lightbox img");
 const calm=matchMedia("(prefers-reduced-motion: reduce)");
-albumRoot.innerHTML=gal.map((src,i)=>{
+const prints=gal.map((src,i)=>{
   const tag=src?"button":"div";
   return `<${tag} ${src?'type="button"':''} class="g" style="--delay:${i%2*135}ms" data-i="${i}"><span class="print">${src?`<img src="${esc(src)}" loading="lazy" alt="Ảnh cưới ${i+1}">`:`<span class="ph">
     <svg class="engrave" viewBox="0 0 220 250" aria-hidden="true">
@@ -980,7 +997,22 @@ albumRoot.innerHTML=gal.map((src,i)=>{
       <path pathLength="1" d="M110 15 C-12 80 44 221 110 235 C176 221 232 80 110 15Z M80 72 Q110 60 140 72 M80 178 Q110 190 140 178"/>
       <path pathLength="1" fill="currentColor" d="M110 32q1 12 8 13-7 1-8 13-1-12-8-13 7-1 8-13M110 192q1 12 8 13-7 1-8 13-1-12-8-13 7-1 8-13"/>
     </svg><em>${ph[i%6]}</em><span class="number">${pad(i+1)}</span></span>`}</span></${tag}>`;
-}).join("");
+});
+for(let start=0;start<prints.length;){
+  const left=prints.length-start;
+  const count=left===4 && start%6===0?2:left===2?2:Math.min(left,[3,1,2,2,1,1][start%6]);
+  const page=document.createElement("div");
+  page.className="spread "+["","solo","pair","trio"][count];
+  if(count===1 && start>0){
+    const sign=document.createElement("div");
+    sign.className="album-sign reveal";
+    sign.textContent=binds.shortNames;
+    page.append(sign);
+  }
+  page.insertAdjacentHTML("beforeend",prints.slice(start,start+count).join(""));
+  albumRoot.append(page);
+  start+=count;
+}
 const visibleFrames=new Set();
 let frameTick=0;
 function driftFrames(){
