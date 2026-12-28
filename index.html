@@ -326,7 +326,7 @@
   .gallery{--w:min(35vw,43vh,430px);position:relative;touch-action:pan-y pinch-zoom;user-select:none}
   @media(max-width:760px){.gallery{--w:min(59vw,42vh)}}
   .orbit{position:relative;height:calc(var(--w)*1.5);margin:36px auto 24px;perspective:calc(var(--w)*3.6)}
-  .orbit button{position:absolute;top:0;left:50%;width:var(--w);height:100%;padding:0;border:1px solid var(--gold);border-radius:5% / 3.33%;overflow:hidden;background:var(--ink);box-shadow:0 16px 36px #26102030;transition:transform 1.22s cubic-bezier(.22,.68,.22,1),opacity .85s;cursor:pointer}
+  .orbit button{position:absolute;top:0;left:50%;width:var(--w);height:100%;padding:0;border:1px solid var(--gold);border-radius:5% / 3.33%;overflow:hidden;background:var(--ink);box-shadow:0 16px 36px #26102030;backface-visibility:hidden;cursor:pointer}
   .orbit :is(img,svg){display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
   .orbit em{position:absolute;inset:55% 3% auto;color:var(--paper);font:italic clamp(18px,4vw,36px) Georgia;text-shadow:0 2px 10px #111}
   .gallery .arrow,.gallery .pause{border:0;background:var(--lacquer-deep);color:var(--gold-light);border-radius:50%;width:42px;height:42px;cursor:pointer;font:30px/1 Georgia}
@@ -968,19 +968,51 @@ let pos=0,timer,visible=false,playing=!calm.matches,start=null,skip=0;
 function schedule(){
  clearTimeout(timer);
  if(n>1&&visible&&playing&&!document.hidden&&start===null)timer=setTimeout(()=>{
- if(viewer.classList.contains("show")||changing)schedule();else turn(pos+1);
+ if(viewer.classList.contains("show")||changing)schedule();else turn(pos+1,true);
  },4000);
 }
-function turn(i){
+let phase=0,frame=0;
+function paint(x){
+ phase=x;
+ cards.forEach((card,j)=>{
+ let d=j-x;
+ if(n>2)d-=n*Math.round(d/n);
+ const a=Math.abs(d),s=Math.sign(d);
+ if(a>=3){card.style.opacity=0;card.style.pointerEvents="none";return}
+ const edge=n>2?Math.min(3,n/2):3;
+ const fade=Math.min(1,(edge-a)/.48);
+ const col=a<1?68*a+14*Math.sin(Math.PI*a):a<2?68+56*(a-1):124+21*(a-2);
+ const angle=a<1?47*a:47+14*(a-1);
+ const zoom=a<1?1-.19*a*a:.81-.22*(a-1);
+ const alpha=a<1?1-.23*a*a:Math.max(0,.77-.37*(a-1));
+ card.style.transform='translate3d('+(-50+s*col)+'%,0,0) rotateY('+(-s*angle)+'deg) scale('+zoom+')';
+ card.style.opacity=alpha*fade;
+ card.style.zIndex=5-Math.round(a);
+ card.style.pointerEvents=fade<.25?"none":"auto";
+ });
+}
+function turn(i,auto=false){
+ cancelAnimationFrame(frame);
  pos=(i+n)%n;
  cards.forEach((card,j)=>{
- let d=(j-pos+n)%n;if(d>n/2)d-=n;
- const a=Math.min(3,Math.abs(d)),s=Math.sign(d);
- card.style.transform='translateX('+(-50+s*[0,68,124,145][a])+'%) rotateY('+(-s*[0,47,61,75][a])+'deg) scale('+[1,.81,.59,.4][a]+')';
- card.style.zIndex=5-a;card.style.opacity=[1,.77,.4,0][a];
- card.inert=a===3;card.tabIndex=d?-1:0;
- dots[j]?.setAttribute("aria-current",String(!d));
+ card.tabIndex=j===pos?0:-1;
+ dots[j]?.setAttribute("aria-current",String(j===pos));
  });
+ const from=phase,delta=pos-from;
+ const travel=n>2?delta-n*Math.round(delta/n):delta;
+ if(calm.matches||!travel)paint(pos);
+ else{
+ let begin;
+ const duration=(auto?1850:1150)*Math.min(1.6,Math.sqrt(Math.abs(travel)));
+ function glide(now){
+ begin??=now;
+ const t=Math.min(1,(now-begin)/duration);
+ const eased=t*t*t*(10+t*(6*t-15));
+ if(t<1){paint(from+travel*eased);frame=requestAnimationFrame(glide)}
+ else paint(pos);
+ }
+ frame=requestAnimationFrame(glide);
+ }
  schedule();
 }
 cards.forEach((card,i)=>card.onclick=()=>{
