@@ -186,9 +186,6 @@
   .hero-date .side{font-family:var(--sans);font-size:12px;letter-spacing:.3em;text-transform:uppercase;padding:8px 0;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);min-width:92px}
   .hero-date .day{font-size:64px;font-weight:500;line-height:1;color:var(--lacquer)}
   .lunar{margin-top:16px;font-style:italic;color:var(--ink-soft);font-size:17px}
-  .scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--gold-deep);font-family:var(--sans);font-size:10px;letter-spacing:.3em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
-  .scroll-hint i{width:1px;height:40px;background:linear-gradient(var(--gold),transparent);animation:drip 2s ease-in-out infinite}
-  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
   /* floating petals */
   .petal{position:fixed;top:-30px;z-index:40;pointer-events:none;width:14px;height:14px;
@@ -617,7 +614,6 @@
     </div>
     <div class="lunar reveal d4" data-bind="lunarText"></div>
   </div>
-  <div class="scroll-hint">Cuộn xuống<i></i></div>
 </section>
 
 <!-- ============ INVITE ============ -->
