@@ -556,6 +556,26 @@
     .hero-sub{letter-spacing:.24em;font-size:11px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+  .bouquet{position:absolute;display:block;z-index:2;pointer-events:none;user-select:none;width:clamp(106px,39%,242px)}
+  .bouquet svg{display:block;width:100%;overflow:visible}
+  .bouquet.crest{top:-4%;left:-5%}
+  .bouquet.base{bottom:-9%;right:-5%;transform:rotate(180deg);width:clamp(88px,29%,188px)}
+  #letter{overflow:hidden}
+  #letter .bouquet{width:clamp(84px,17vw,215px);bottom:-12px}
+  .bouquet.left{left:1%}
+  .bouquet.right{right:1%;transform:scaleX(-1)}
+  @media(max-width:990px){#letter .bouquet{width:clamp(75px,21vw,130px);bottom:-8px}#letter{padding-bottom:clamp(85px,24vw,146px)}}
+  @media(prefers-reduced-motion:no-preference){
+    .flower-open svg{animation:gardenIn 1.65s cubic-bezier(.2,.65,.25,1) backwards}
+    .flower-open .bloom-bud{animation:roseIn 1.8s cubic-bezier(.17,.67,.29,1) backwards}
+    .flower-stems{transform-origin:43% 52%;animation:flowerWind 6s ease-in-out infinite alternate paused}
+    .swaying .flower-stems{animation-play-state:running}
+    .right .flower-stems,.base .flower-stems{animation-duration:7.6s;animation-delay:-3s}
+    @keyframes gardenIn{from{opacity:0;transform:translateY(9%) rotate(-9deg) scale(.8)}}
+    @keyframes roseIn{from{opacity:0;transform:scale(.35) rotate(-28deg)}}
+    @keyframes flowerWind{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+  }
+  .hero-frame{min-width:0}
 </style>
 </head>
 <body class="locked">
@@ -1474,6 +1494,38 @@ if (P) {
     if (e.data.type === "thiep-wishes") launchWishes(e.data.latest || null);
   });
 }
+</script>
+<script>
+(()=>{
+const polar=(x,y,r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)];
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const branch=(x,y,angle,size,tone)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
+<path d="M0 0Q-15 -60 9 -121" stroke="${tone}" stroke-width="1.4" fill="none"/>
+${many(8,i=>`<g transform="translate(${(i-3)**2*.54-6} ${-15-i*13}) rotate(${(i%2?-1:1)*(65-i*4)}) scale(${1-i*.058})">
+<path d="M0 0C-10 -9 -18 -25 3 -42C6 -35 18 -15 0 0" fill="${tone}" opacity="${i%3===0?.76:.95}"/>
+<path d="M0 0Q-2 -17 3 -39Q-15 -17 0 0" fill="#fff6d6" opacity=".23"/><path d="M0 0Q-2 -17 3 -39" fill="none" stroke="#ede4bc" stroke-width=".8"/></g>`)}</g>`;
+const rose=(x,y,size,angle,shade,delay)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"><g class="bloom-bud" style="animation-delay:${delay}s">
+<circle r="32" fill="${shade}"/>${many(5,k=>`<g transform="rotate(${k*39}) scale(${.78**k})">${many(7-k,j=>`<path transform="rotate(${360*j/(7-k)})" d="M-24 -13C-32 -29 -18 -39 -8 -37C2 -43 22 -38 24 -22Q26 -8 5 -2Q-12 -3 -24 -13" fill="url(#petal${shade==='var(--lacquer)'?0:1})" stroke="#ffefd9" stroke-opacity=".45" stroke-width=".65"/>`)}</g>`)}
+<path d="M-8 2Q-5 -12 7 -5Q13 5 0 6Q-6 4 1 -1" stroke="#ffe3cf" stroke-width="2" fill="none"/></g></g>`;
+const lace=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${many(11,i=>{
+ const [u,v]=polar(0,-72,Math.sqrt(i)*11,i*2.4);
+ return `<path d="M0 0Q8 -40 ${u} ${v}" stroke="var(--gold)" stroke-width=".9" fill="none"/><g transform="translate(${u} ${v})">${many(5,j=>`<ellipse transform="rotate(${j*72})" cy="-3" rx="2.3" ry="3.2" fill="#fffcf0" stroke="#dbbc86" stroke-width=".5"/>`)}<circle r="1.8" fill="var(--gold-deep)"/></g>`
+})}</g>`;
+const spray=branch(88,112,48,1.14,"#617867")+branch(92,110,208,1.04,"#415e4d")+branch(93,116,4,.76,"#92a48b")+branch(85,117,119,.67,"#879b83")+lace(94,115,75)+lace(80,112,-31)+lace(92,117,166)+rose(133,82,.69,-27,"cream",.32)+rose(68,152,.61,22,"cream",.48)+rose(90,109,1.04,9,"var(--lacquer)",.12);
+document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${["var(--lacquer)","#cd966f"].map((c,i)=>`<linearGradient id="petal${i}" x2="0" y2="1"><stop stop-color="#fff9ed"/><stop offset=".39" stop-color="${i?"#f8e2ca":"var(--crimson)"}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join("")}</defs></svg>`);
+for(const [target,corner] of [[".hero-frame","crest"],[".hero-frame","base"],["#letter","left"],["#letter","right"]]){
+ const node=document.createElement("span");
+ node.className="bouquet "+corner;
+ node.setAttribute("aria-hidden","true");
+ node.innerHTML=`<svg viewBox="0 0 215 245"><g class="flower-stems">${spray}</g></svg>`;
+ document.querySelector(target).append(node);
+}
+const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
+ e.target.classList.toggle("swaying",e.isIntersecting);
+ if(e.isIntersecting)e.target.classList.add("flower-open");
+}));
+document.querySelectorAll(".bouquet").forEach(el=>watch.observe(el));
+})();
 </script>
 </body>
 </html>
