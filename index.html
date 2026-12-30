@@ -1444,46 +1444,80 @@ function weddingFireworks(){
   layer.setAttribute("aria-hidden","true");
   layer.className="wedding-fireworks";
   layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:51";
-  const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(3600000/(w*h)));
   layer.width=w*dpr;layer.height=h*dpr;g.scale(dpr,dpr);
   document.body.append(layer);
   const style=getComputedStyle(document.documentElement);
-  const colors=["--gold-light","--gold","--paper","--crimson","--lacquer"].map(k=>style.getPropertyValue(k).trim());
-  const radius=Math.min(w*.235,h*.165,165);
-  const shows=[[.16,.23,.38,1],[.83,.29,.68,.86],[.74,.135,1.19,.62],[.22,.16,1.72,.82],[.87,.36,2.12,.72]].map(([x,y,time,size],n)=>{
-    const count=w<600?42:68;
-    const sparks=Array.from({length:count},(_,i)=>{
-      const angle=2*Math.PI*(i+Math.random()*.65)/count;
-      const speed=radius*size*(i%3===0?.58:1)*(.83+.24*Math.random());
-      return {vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:.82+Math.random()*.57,color:colors[n<3?i%3:1+i%4]};
+  const [gold,rose,deep]=["--gold-deep","--crimson","--lacquer"].map(k=>style.getPropertyValue(k).trim());
+  const R=Math.min(w*.24,h*.174,190),tau=Math.PI*2;
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  const halo=document.createElement("canvas");halo.width=halo.height=64;
+  const ctx=halo.getContext("2d"),gradient=ctx.createRadialGradient(32,32,0,32,32,32);
+  ["#fff","#fff7c9eb","#ffce7380","#ffac481c","#ffae4300"].forEach((c,i)=>gradient.addColorStop([0,.08,.22,.54,1][i],c));
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
+  function glow(x,y,r){g.drawImage(halo,x-r,y-r,2*r,2*r)}
+  function star(x,y,r){
+    glow(x,y,r*1.65);g.fillStyle="#fff9dc";g.beginPath();
+    g.moveTo(x,y-r);g.lineTo(x+r*.13,y-r*.13);g.lineTo(x+r*.75,y);
+    g.lineTo(x+r*.13,y+r*.13);g.lineTo(x,y+r);g.lineTo(x-r*.13,y+r*.13);
+    g.lineTo(x-r*.75,y);g.lineTo(x-r*.13,y-r*.13);g.fill();
+  }
+  // Two champagne shells, a pair of hearts, then a trailing willow on each side.
+  const shows=[[.19,.38,.52,1],[.81,.37,.81,.94],[.33,.275,1.39,.57],[.68,.275,1.53,.57],[.13,.35,2.07,.86],[.87,.3,2.34,.91]].map(([u,v,time,size],n)=>{
+    const heart=n===2||n===3,willow=n>3,r=R*size;
+    const count=heart?48:w<600?68:106;
+    const rays=Array.from({length:count},(_,i)=>{
+      const a=tau*i/count,inner=!heart&&i%3===0;
+      const speed=r*(inner?.52:1)*(.82+Math.random()*.23);
+      const vx=heart?r*Math.sin(a)**3:speed*Math.cos(a);
+      const vy=heart?-r*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16:speed*Math.sin(a);
+      return {vx,vy,offset:heart?0:Math.random()*.075,life:heart?1.21:(willow?1.65:1.16)+Math.random()*.52,
+        phase:Math.random()*tau,color:heart?(i%2?rose:"#fff0ce"):willow?[gold,rose,deep][i%3]:inner?"#ffb49f":i%2?"#ffe2a3":"#fff8df"};
     });
-    return {x:x*w,y:y*h,time,sparks};
+    return {x:u*w,y:v*h,time,r,rays,heart,willow};
   });
   const start=performance.now();
   g.lineCap="round";
   function draw(now){
     const elapsed=(now-start)/1000;
-    if(elapsed>3.6||document.hidden||calm.matches){layer.remove();return}
+    if(elapsed>4.6||document.hidden||calm.matches){layer.remove();return}
     g.clearRect(0,0,w,h);
-    for(const {x,y,time,sparks} of shows){
+    for(const {x,y,time,r,rays,heart,willow} of shows){
       const t=elapsed-time;
-      if(t<-.36||t>1.4)continue;
+      if(t<-.51||t>2.26)continue;
       if(t<0){
-        const end=y+h*.45*(t/.36)**2;
-        const trail=g.createLinearGradient(x,end,x,end+50);
-        trail.addColorStop(0,colors[0]);trail.addColorStop(1,"transparent");
-        g.strokeStyle=trail;g.globalAlpha=.9;g.lineWidth=2;
-        g.beginPath();g.moveTo(x,end);g.lineTo(x,end+50);g.stroke();
+        for(let j=16;j>=0;j--){
+          const f=(-t+j*.011)/.51;
+          if(f>1)continue;
+          const px=x+(x<w/2?1:-1)*r*.68*f*f,py=y+h*.58*f**1.5;
+          g.globalAlpha=(1-j/17)*clamp((1-f)*5);
+          if(!j)star(px,py,10);else glow(px+Math.sin(j*7)*j*.18,py,5-j*.2);
+        }
         continue;
       }
-      const r=1-Math.exp(-3.3*t),prev=Math.max(0,t-.078),tail=1-Math.exp(-3.3*prev);
-      for(const {vx,vy,life,color} of sparks){
-        if(t>=life)continue;
-        const a=1-t/life,px=x+vx*r,py=y+vy*r+radius*.34*t*t;
-        g.globalAlpha=a*.78;g.strokeStyle=color;g.lineWidth=.6+1.45*a;
-        g.beginPath();g.moveTo(x+vx*tail,y+vy*tail+radius*.34*prev*prev);g.lineTo(px,py);g.stroke();
-        g.globalAlpha=Math.sqrt(a)*(.77+.23*Math.cos(19*t+vx));g.fillStyle=color;
-        g.beginPath();g.arc(px,py,1.65*a+.45,0,Math.PI*2);g.fill();
+      g.globalAlpha=Math.exp(-t*12)*.85;glow(x,y,r*.62);star(x,y,24);
+      for(let i=0;i<rays.length;i++){
+        const {vx,vy,phase,life,color,offset}=rays[i],age=t-offset;
+        if(age<0||age>=life)continue;
+        const f=age/life,alpha=clamp((1-f)*1.7),drag=heart?6:3.4;
+        const gravity=r*(heart?.05:willow?.25:.22);
+        const length=willow?.37:heart?.08:.18;
+        let px,py;
+        for(let j=4;j>=0;j--){
+          const a=Math.max(0,age-length*j/4),distance=1-Math.exp(-drag*a);
+          const xx=x+vx*distance+Math.sin(phase+a*4)*a*a*1.8,yy=y+vy*distance+gravity*a*a;
+          if(j<4){
+            g.strokeStyle=color;g.globalAlpha=alpha*(1-j*.24)*.76;
+            g.lineWidth=(1.35-j*.26)*(.95-.4*f);
+            g.beginPath();g.moveTo(px,py);g.lineTo(xx,yy);g.stroke();
+          }
+          px=xx;py=yy;
+        }
+        const shine=.58+.42*Math.sin(phase+age*16);
+        g.globalAlpha=alpha*(.5+.5*shine);
+        if(i%7===0&&shine>.65)star(px,py,5+3*shine);
+        else if(!willow||i%3===0)glow(px,py,3+4*shine);
+        g.fillStyle=color;g.beginPath();g.arc(px,py,(heart?1.85:1.25)*(.6+shine*.5),0,tau);g.fill();
       }
     }
     requestAnimationFrame(draw);
