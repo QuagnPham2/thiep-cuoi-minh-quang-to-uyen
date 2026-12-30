@@ -1441,7 +1441,63 @@ document.addEventListener("pointerdown", e => {
 });
 
 // Envelope
+function weddingFireworks(){
+  if(calm.matches || document.hidden)return;
+  const layer=document.createElement("canvas"), g=layer.getContext("2d");
+  if(!g)return;
+  layer.setAttribute("aria-hidden","true");
+  layer.className="wedding-fireworks";
+  layer.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:51";
+  const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  layer.width=w*dpr;layer.height=h*dpr;g.scale(dpr,dpr);
+  document.body.append(layer);
+  const style=getComputedStyle(document.documentElement);
+  const colors=["--gold-light","--gold","--paper","--crimson","--lacquer"].map(k=>style.getPropertyValue(k).trim());
+  const radius=Math.min(w*.235,h*.165,165);
+  const shows=[[.16,.23,.38,1],[.83,.29,.68,.86],[.74,.135,1.19,.62],[.22,.16,1.72,.82],[.87,.36,2.12,.72]].map(([x,y,time,size],n)=>{
+    const count=w<600?42:68;
+    const sparks=Array.from({length:count},(_,i)=>{
+      const angle=2*Math.PI*(i+Math.random()*.65)/count;
+      const speed=radius*size*(i%3===0?.58:1)*(.83+.24*Math.random());
+      return {vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:.82+Math.random()*.57,color:colors[n<3?i%3:1+i%4]};
+    });
+    return {x:x*w,y:y*h,time,sparks};
+  });
+  const start=performance.now();
+  g.lineCap="round";
+  function draw(now){
+    const elapsed=(now-start)/1000;
+    if(elapsed>3.6||document.hidden||calm.matches){layer.remove();return}
+    g.clearRect(0,0,w,h);
+    for(const {x,y,time,sparks} of shows){
+      const t=elapsed-time;
+      if(t<-.36||t>1.4)continue;
+      if(t<0){
+        const end=y+h*.45*(t/.36)**2;
+        const trail=g.createLinearGradient(x,end,x,end+50);
+        trail.addColorStop(0,colors[0]);trail.addColorStop(1,"transparent");
+        g.strokeStyle=trail;g.globalAlpha=.9;g.lineWidth=2;
+        g.beginPath();g.moveTo(x,end);g.lineTo(x,end+50);g.stroke();
+        continue;
+      }
+      const r=1-Math.exp(-3.3*t),prev=Math.max(0,t-.078),tail=1-Math.exp(-3.3*prev);
+      for(const {vx,vy,life,color} of sparks){
+        if(t>=life)continue;
+        const a=1-t/life,px=x+vx*r,py=y+vy*r+radius*.34*t*t;
+        g.globalAlpha=a*.78;g.strokeStyle=color;g.lineWidth=.6+1.45*a;
+        g.beginPath();g.moveTo(x+vx*tail,y+vy*tail+radius*.34*prev*prev);g.lineTo(px,py);g.stroke();
+        g.globalAlpha=Math.sqrt(a)*(.77+.23*Math.cos(19*t+vx));g.fillStyle=color;
+        g.beginPath();g.arc(px,py,1.65*a+.45,0,Math.PI*2);g.fill();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+
 function openCover(instant){
+  if ($("#cover").classList.contains("open")) return;
+  if (!instant) weddingFireworks();
   if (instant) { $("#cover").classList.add("instant"); }
   $("#cover").classList.add("open");
   setTimeout(() => {
